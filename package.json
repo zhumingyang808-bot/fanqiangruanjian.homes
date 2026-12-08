@@ -1,0 +1,19 @@
+{
+  "name": "fanqiangruanjian-homes",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "build:prod": "set PUBLIC_INDEXABLE=true&& astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "pagefind": "^1.6.0"
+  }
+}

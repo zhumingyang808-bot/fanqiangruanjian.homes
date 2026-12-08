@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BRANDS, PERIOD_LABEL, priceText, SITE } from '../../data/site';
+const rows = BRANDS.flatMap((b) => b.plans.map((p) => ({ b, p })));
+const groups = (['monthly', 'yearly', 'onetime'] as const)
+  .map((k) => ({ k, rows: rows.filter((r) => r.p.period === k) }))
+  .filter((g) => g.rows.length);
+---
+<Base
+  title="机场套餐价格对比 2026：30家便宜月付、年付、不限时一次性梯子价格表"
+  description="2026年12月机场价格对比：按月付（¥12起）、年付、一次性不限时三个周期分别列出30家机场套餐价格、流量额度与优惠码，不跨周期混排。"
+  crumbs={[{ name: '机场推荐', href: '/ranking/' }, { name: '套餐价格对比', href: '/pricing/' }]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>机场套餐价格对比 2026：月付、年付、不限时一次性梯子价目表</h1>
+    <p class="summary">表格严格按月付、年付、一次性三个周期分组展示，组内按排行榜顺序排列，不做跨周期混排。一次性套餐标注的流量为总流量，不按月重置。核查日期：{SITE.updated}，详细口径见<a href="/trust/pricing-guide/">套餐与价格说明</a>。</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
+      <a class="btn" href="#monthly">月付机场</a>
+      <a class="btn" href="#yearly">年付机场</a>
+      <a class="btn" href="#onetime">不限时一次性</a>
+    </p>
+    {groups.map((g) => (
+      <section id={g.k}>
+        <h2>{PERIOD_LABEL[g.k]}套餐</h2>
+        <p class="tbl-hint">← 左右滑动查看完整表格 →</p>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label={`${PERIOD_LABEL[g.k]}套餐价格表`}>
+          <table>
+            <thead><tr><th>品牌</th><th>套餐</th><th>价格</th><th>流量</th><th>优惠码</th><th>入口</th></tr></thead>
+            <tbody>
+              {g.rows.map(({ b, p }) => (
+                <tr>
+                  <td><a href={`/brands/${b.id}/`}>{b.name}</a></td>
+                  <td>{p.name}</td>
+                  <td class="num">{priceText(p)}</td>
+                  <td>{p.traffic ?? '以官网为准'}</td>
+                  <td>{b.coupon ? <span class="code">{b.coupon}</span> : <span class="muted">—</span>}</td>
+                  <td><a class="btn btn-primary" href={b.url} rel="noopener noreferrer" target="_blank" style="min-height:36px;padding:4px 12px;font-size:.85rem">前往官网</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

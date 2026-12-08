@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const items = (await getCollection('knowledge', (k) => !k.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+const topics = [...new Set(items.map((i) => i.data.topic))];
+---
+<Base
+  title="科学上网知识库 2026：梯子原理、代理协议、TUN模式与IEPL专线详解"
+  description="2026年科学上网网络知识库：系统讲解VPN与机场区别、VLESS/Trojan/Hysteria2协议、系统代理与TUN模式、DNS解析、IEPL/IPLC专线与ChatGPT网络条件。"
+  crumbs={[{ name: '网络知识', href: '/knowledge/' }]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>科学上网网络知识库：协议、线路、分流与AI网络条件</h1>
+    <p class="summary">把代理客户端与机场背后的网络原理讲清楚：看懂协议、线路、规则与计费口径，再决定怎么买、怎么配。</p>
+    {topics.map((t) => (
+      <section>
+        <h2>{t}</h2>
+        <div class="grid">
+          {items.filter((i) => i.data.topic === t).map((i) => (
+            <article class="card">
+              <h3><a href={`/knowledge/${i.id}/`}>{i.data.title}</a></h3>
+              <p class="muted">{i.data.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

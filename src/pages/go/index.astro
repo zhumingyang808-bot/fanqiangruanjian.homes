@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BRANDS, sortPlans, priceText, PERIOD_LABEL, logoOf } from '../../data/site';
+---
+<Base
+  title="机场转达 2026：30家机场官网入口、套餐直达与优惠码汇总"
+  description={`2026年12月机场官网直达目录：汇总快狸、极连云、光年梯、大佬云、光速云、暮光加速等${BRANDS.length}家机场官方服务入口、低中高套餐与优惠码。`}
+  crumbs={[{ name: '机场转达', href: '/go/' }]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>机场转达：官网入口与套餐直达目录</h1>
+    <p class="summary">按推荐顺序列出全部 {BRANDS.length} 家机场的官网服务直达入口，进入后可先核对固定周期套餐与优惠码，再直达官网或阅读深度评测。</p>
+    <div class="grid" style="margin-top:24px">
+      {BRANDS.map((b) => {
+        const p = sortPlans(b.plans)[0];
+        return (
+          <article class="card" style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              {logoOf(b.id) && <img src={logoOf(b.id)} width="34" height="34" alt="" style="border-radius:8px" />}
+              <div>
+                <span class="eyebrow">No.{b.rank}</span>
+                <h2 style="margin:0;font-size:1.12rem"><a href={`/go/${b.id}/`}>{b.name}</a></h2>
+              </div>
+            </div>
+            <p class="muted" style="margin:0;font-size:.92rem">{p.name} · <strong class="mono">{priceText(p)}</strong>（{PERIOD_LABEL[p.period]}）</p>
+            {b.coupon && <p style="margin:0;font-size:.86rem">优惠码 <span class="code">{b.coupon}</span></p>}
+            <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px">
+              <a class="btn" href={`/go/${b.id}/`} style="min-height:38px;padding:6px 12px;font-size:.9rem">套餐与服务</a>
+              <a class="btn btn-primary" href={b.url} rel="noopener noreferrer" target="_blank" style="min-height:38px;padding:6px 12px;font-size:.9rem">访问官网</a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</Base>

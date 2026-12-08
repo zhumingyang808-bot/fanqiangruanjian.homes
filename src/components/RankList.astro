@@ -1,0 +1,29 @@
+---
+import { type Brand, sortPlans, priceText, PERIOD_LABEL, logoOf } from '../data/site';
+interface Props { brands: Brand[]; limit?: number }
+const { brands, limit } = Astro.props;
+const list = limit ? brands.slice(0, limit) : brands;
+---
+<ol class="rank">
+  {list.map((b) => {
+    const p = sortPlans(b.plans)[0];
+    return (
+      <li class={`rank-item${b.rank <= 6 ? ' top' : ''}`}>
+        <span class="rank-no">{String(b.rank).padStart(2, '0')}</span>
+        <div>
+          <h3>{logoOf(b.id) && <img src={logoOf(b.id)} width="28" height="28" alt="" style="border-radius:8px;vertical-align:-7px;margin-right:8px" />}<a href={`/brands/${b.id}/`}>{b.name}</a></h3>
+          <div class="rank-meta">
+            <span>起步 <strong class="mono">{priceText(p)}</strong>（{PERIOD_LABEL[p.period]}）</span>
+            {p.traffic && <span>流量 {p.traffic}</span>}
+            {b.coupon && <span>优惠码 <span class="code">{b.coupon}</span></span>}
+          </div>
+        </div>
+        <div class="rank-act">
+          <a class="btn" href={`/brands/${b.id}/`}>深度评测</a>
+          <a class="btn" href={`/go/${b.id}/`}>查看套餐</a>
+          <a class="btn btn-primary" href={b.url} rel="noopener noreferrer" target="_blank">前往官网</a>
+        </div>
+      </li>
+    );
+  })}
+</ol>

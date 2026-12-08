@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const guides = (await getCollection('guides', (g) => !g.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+const cats = [...new Set(guides.map((g) => g.data.category))];
+---
+<Base
+  title="翻墙软件使用教程 2026：Clash与小火箭订阅导入、安装与配置迁移"
+  description="2026年12月最新翻墙软件教程：覆盖Windows 11 Clash Verge Rev、iPhone Shadowrocket(小火箭)、Android v2rayNG、Mac客户端安装、订阅导入与多设备迁移。"
+  crumbs={[{ name: '使用教程', href: '/guides/' }]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>翻墙软件使用教程 2026：Clash、小火箭与全平台订阅指南</h1>
+    <p class="summary">从获取机场订阅链接到客户端安装、导入、分流设置与换机迁移，每篇教程均写明前置条件、操作步骤与网络恢复方法。</p>
+    <p id="filter-note" class="muted" hidden></p>
+    {cats.map((c) => (
+      <section>
+        <h2>{c}</h2>
+        <div class="grid">
+          {guides.filter((g) => g.data.category === c).map((g) => (
+            <article class="card" data-tags={g.data.tags.join(' ')}>
+              <h3><a href={`/guides/${g.id}/`}>{g.data.title}</a></h3>
+              <p class="muted">{g.data.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  <script>
+    const tag = new URLSearchParams(location.search).get('tag');
+    if (tag) {
+      document.querySelectorAll<HTMLElement>('[data-tags]').forEach((el) => { el.hidden = !el.dataset.tags!.split(' ').includes(tag); });
+      document.querySelectorAll('section').forEach((s) => { if (!s.querySelector('[data-tags]:not([hidden])')) (s as HTMLElement).hidden = true; });
+      const n = document.getElementById('filter-note')!; n.hidden = false;
+      n.innerHTML = `当前筛选：${tag} · <a href="/guides/">查看全部</a>`;
+    }
+  </script>
+</Base>

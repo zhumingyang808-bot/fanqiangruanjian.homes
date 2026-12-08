@@ -1,0 +1,41 @@
+---
+import Article from '../../layouts/Article.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const all = await getCollection('clients', (c) => !c.data.draft);
+  return all.map((c) => ({ params: { slug: c.id }, props: { c, all } }));
+}
+const { c, all } = Astro.props;
+const { Content, headings } = await render(c);
+const d = c.data;
+const related = all.filter((x) => x.id !== c.id).slice(0, 4).map((x) => ({ title: x.data.title, href: `/clients/${x.id}/` }));
+const softLd = {
+  '@type': 'SoftwareApplication',
+  name: d.h1 ?? d.title,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: d.platforms.join(', '),
+  url: d.repo,
+};
+---
+<Article
+  title={d.title}
+  description={d.description}
+  h1={d.h1}
+  badge={`${d.kind} · ${d.platforms.join('/')}`}
+  published={d.published}
+  updated={d.updated}
+  headings={headings}
+  faq={d.faq}
+  related={related}
+  crumbs={[{ name: '选软件', href: '/clients/' }, { name: d.h1 ?? d.title, href: `/clients/${c.id}/` }]}
+  jsonld={[softLd]}
+>
+  <div class="card" style="margin:18px 0">
+    <p style="margin:0 0 6px"><strong>开发者 / 项目归属：</strong>{d.developer}（{d.license}）</p>
+    <p style="margin:0 0 6px"><strong>支持平台：</strong>{d.platforms.join('、')}</p>
+    <p style="margin:0 0 6px"><strong>维护状态：</strong>{d.status}（核查日期 {d.checked}）</p>
+    <p style="margin:0"><strong>官方发布渠道：</strong><a href={d.repo} rel="noopener noreferrer" target="_blank">{d.repo}</a></p>
+  </div>
+  <Content />
+</Article>

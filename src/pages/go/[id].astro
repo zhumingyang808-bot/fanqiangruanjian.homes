@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE, BRANDS, sortPlans, priceText, PERIOD_LABEL, logoOf } from '../../data/site';
+
+export async function getStaticPaths() {
+  return BRANDS.map((b) => ({ params: { id: b.id }, props: { b } }));
+}
+const { b } = Astro.props;
+const plans = sortPlans(b.plans).slice(0, 3);
+---
+<Base
+  title={`${b.name}官网入口与套餐转达｜翻墙软件之家`}
+  description={`${b.name}机场官方服务入口与固定套餐说明：${plans.map((p) => `${p.name} ${priceText(p)}`).join('；')}。`}
+  crumbs={[{ name: '机场转达', href: '/go/' }, { name: b.name, href: `/go/${b.id}/` }]}
+  noindex
+>
+  <div class="wrap" style="padding:24px 0 56px;max-width:860px">
+    <p class="eyebrow">机场转达 · 推荐第 {b.rank} 位</p>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:8px">
+      {logoOf(b.id) && <img src={logoOf(b.id)} width="56" height="56" alt={`${b.name} 标识`} style="border-radius:14px" />}
+      <h1 style="margin:0">{b.name}：套餐与官网直达</h1>
+    </div>
+    {b.tagline && <p class="lead muted" style="margin-top:10px">{b.tagline}</p>}
+
+    <div class="card" style="margin:20px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div>
+        {b.coupon ? <span>下单可用优惠码：<span class="code">{b.coupon}</span></span> : <span class="muted">当前未收录固定优惠码，以官网结算页为准</span>}
+        <div class="muted" style="font-size:.86rem;margin-top:4px">最近核查日期：{SITE.updated}</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-primary" href={b.url} rel="noopener noreferrer" target="_blank">前往 {b.name} 官网</a>
+        <a class="btn" href={`/brands/${b.id}/`}>阅读深度评测</a>
+      </div>
+    </div>
+
+    <h2>套餐展示（按月付 → 年付 → 一次性固定顺序）</h2>
+    <div class="grid" style="margin:16px 0 28px">
+      {plans.map((p) => (
+        <article class="card">
+          <span class="chip">{PERIOD_LABEL[p.period]}</span>
+          <h3 style="margin:10px 0 4px">{p.name}</h3>
+          <p class="mono" style="font-size:1.5rem;color:var(--accent-ink);margin:4px 0">{priceText(p)}</p>
+          <p class="muted" style="margin:0;font-size:.92rem">流量：{p.traffic ?? '以官网实时说明为准'}</p>
+        </article>
+      ))}
+    </div>
+
+    {b.features && (
+      <section>
+        <h2>核心服务特点</h2>
+        <ul>{b.features.map((f) => <li>{f}</li>)}</ul>
+      </section>
+    )}
+
+    <section style="margin-top:24px">
+      <h2>使用前准备</h2>
+      <p>购买订阅后，请根据设备下载对应客户端并导入订阅链接：</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn" href="/guides/windows-clash-verge-rev/">Windows 教程</a>
+        <a class="btn" href="/guides/iphone-shadowrocket/">iPhone 小火箭教程</a>
+        <a class="btn" href="/guides/android-v2rayng/">Android 教程</a>
+        <a class="btn" href="/guides/macos-client-guide/">Mac 教程</a>
+      </div>
+    </section>
+  </div>
+</Base>

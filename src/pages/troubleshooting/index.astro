@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const items = (await getCollection('troubleshooting', (t) => !t.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+---
+<Base
+  title="翻墙软件故障排查 2026：订阅更新403、节点全部超时与连不上网页解决方法"
+  description="2026年翻墙软件与梯子常见故障排查：解决Clash/小火箭订阅更新返回403、导入无节点、节点超时、已连接打不开网页、DNS异常与晚高峰卡顿。"
+  crumbs={[{ name: '故障排查', href: '/troubleshooting/' }]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>翻墙软件与机场故障排查中心：订阅403、节点超时与断流解决</h1>
+    <p class="summary">按实际报错症状查找定位方法。每篇排查指南均提供快速判断、分步骤检查、恢复原始网络设置的方法，切勿在任何排查过程中公开个人订阅链接。</p>
+    <div class="grid" style="margin-top:24px">
+      {items.map((t) => (
+        <article class="card">
+          <span class="chip warn">{t.data.symptom}</span>
+          <h3><a href={`/troubleshooting/${t.id}/`}>{t.data.title}</a></h3>
+          <p class="muted">{t.data.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Base>

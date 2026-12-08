@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7f1e8"/>
+  <rect y="560" width="1200" height="70" fill="#c9a27e"/>
+  <g transform="translate(150 195) scale(3.7)">
+    <rect width="64" height="64" rx="15" fill="#8a5a3b"/>
+    <path d="M43.5 13.5c-2.5-2 1.5-4-1-6.5" fill="none" stroke="#f3e3cf" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+    <rect x="40" y="16" width="5" height="9" rx="1" fill="#f7efe3"/>
+    <path d="M19 28.5V49a1.5 1.5 0 0 0 1.5 1.5h23A1.5 1.5 0 0 0 45 49V28.5" fill="#f7efe3"/>
+    <path d="M13 31.5 32 15.5l19 16" fill="none" stroke="#f7efe3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="22.5" y="33" width="7.5" height="7.5" rx="1.2" fill="#f2b665"/>
+    <path d="M26.25 33v7.5M22.5 36.75H30" stroke="#f7efe3" stroke-width="1.2"/>
+    <path d="M34 50.5V41a4.5 4.5 0 0 1 9 0v9.5z" fill="#c0532f"/>
+  </g>
+  <text x="440" y="310" font-family="Noto Serif SC, Songti SC, SimSun, serif" font-size="92" font-weight="700" fill="#3b2b22">翻墙软件<tspan fill="#c0532f">之家</tspan></text>
+  <text x="444" y="385" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="34" fill="#8a7564">客户端教程 · 套餐价格 · 故障排查</text>
+</svg>

@@ -1,0 +1,188 @@
+---
+import '../styles/global.css';
+import { SITE, NAV } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  crumbs?: { name: string; href: string }[];
+  jsonld?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, type = 'website', crumbs = [], jsonld = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const fullTitle = Astro.url.pathname === '/' ? title : `${title} | ${SITE.name}`;
+const robots = !SITE.indexable || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const path = Astro.url.pathname;
+
+const graph: Record<string, unknown>[] = [
+  { '@type': 'Organization', '@id': `${SITE.url}/#org`, name: SITE.name, url: `${SITE.url}/`, logo: `${SITE.url}/logo.svg` },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE.url}/#website`,
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    inLanguage: SITE.lang,
+    publisher: { '@id': `${SITE.url}/#org` },
+    potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/search/?q={query}`, 'query-input': 'required name=query' },
+  },
+];
+if (crumbs.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: '首页', href: '/' }, ...crumbs].map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: new URL(c.href, SITE.url).href,
+    })),
+  });
+}
+graph.push(...jsonld);
+---
+<!doctype html>
+<html lang={SITE.lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content={robots} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+  <meta name="theme-color" content="#fffcf7" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:image" content={`${SITE.url}/og.svg`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <div class="topbar">
+    <div class="wrap">
+      <span>{SITE.slogan}（数据核对于 {SITE.updated}）</span>
+      <span><a href="/methodology/">评测方法</a><a href="/trust/corrections/">内容纠错</a><a href="/about/">关于我们</a></span>
+    </div>
+  </div>
+  <header class="hdr">
+    <div class="wrap hdr-in">
+      <a href="/" class="logo" aria-label={`${SITE.name} 首页`}>
+        <img src="/logo.svg" width="34" height="34" alt="" /><span class="wm">翻墙软件<em>之家</em></span>
+      </a>
+      <form class="hdr-search" action="/search/" role="search">
+        <input name="q" type="search" placeholder="搜品牌、客户端、报错" aria-label="站内搜索" />
+        <button type="submit">搜索</button>
+      </form>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="打开菜单">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav" class="nav" aria-label="主导航">
+        <button type="button" class="nav-close" aria-label="关闭导航菜单">关闭菜单 ✕</button>
+        <ul>
+          {NAV.map((n) => (
+            <li class={n.children ? 'has-sub' : ''}>
+              <a href={n.href} aria-current={path.startsWith(n.href) && n.href !== '/' ? 'page' : undefined}>{n.label}</a>
+              {n.children && (<>
+                <button class="sub-btn" aria-expanded="false" aria-label={`展开${n.label}`}>▾</button>
+                <ul class="sub">{n.children.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+              </>)}
+            </li>
+          ))}
+          <li class="m-only"><a href="/search/">站内搜索</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  {crumbs.length > 0 && (
+    <nav class="wrap crumbs" aria-label="面包屑">
+      <a href="/">首页</a>{crumbs.map((c, i) => <> <span aria-hidden="true">/</span> {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</>)}
+    </nav>
+  )}
+
+  <main id="main" data-pagefind-body={noindex ? undefined : ''}><slot /></main>
+
+  <footer class="ftr">
+    <div class="wrap ftr-grid">
+      <div>
+        <a href="/" class="logo"><img src="/logo.svg" width="32" height="32" alt="" /><span class="wm">翻墙软件<em>之家</em></span></a>
+        <p class="ftr-slogan">{SITE.slogan}</p>
+        <p>翻墙软件之家（FQRJ）聚焦代理客户端下载、订阅教程、故障排查与机场服务套餐资料整理，坚持事实核查与统一比价口径。</p>
+        <p class="ftr-contact">纠错与联系：<a href="/trust/corrections/">通过纠错中心提交</a></p>
+      </div>
+      <div>
+        <h2>快捷导航</h2>
+        <ul>
+          <li><a href="/ranking/">翻墙软件推荐与排行榜</a></li>
+          <li><a href="/brands/">全部机场品牌档案</a></li>
+          <li><a href="/pricing/">机场套餐价格对比</a></li>
+          <li><a href="/go/">机场转达入口</a></li>
+          <li><a href="/clients/">客户端中心</a></li>
+          <li><a href="/guides/">使用教程</a></li>
+          <li><a href="/troubleshooting/">故障排查中心</a></li>
+          <li><a href="/knowledge/">网络知识库</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>可信度与透明度中心</h2>
+        <ul>
+          <li><a href="/about/">关于我们</a></li>
+          <li><a href="/trust/editorial-standards/">编辑与内容规范</a></li>
+          <li><a href="/methodology/">机场评测方法</a></li>
+          <li><a href="/trust/testing-methodology/">网络测试方法</a></li>
+          <li><a href="/trust/pricing-guide/">套餐与价格说明</a></li>
+          <li><a href="/trust/corrections/">内容更新与纠错</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/trust/terms/">使用条款与免责声明</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap ftr-bottom">
+      <span>© {new Date().getFullYear()} {SITE.name} · fanqiangruanjian.homes</span>
+      <span><a href="/sitemap/">网站地图</a> · <a href="/sitemap-index.xml">XML地图</a> · <a href="/rss.xml">RSS</a> · <a href="#main">返回顶部 ↑</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+    const nav = document.getElementById('nav')!;
+    const setOpen = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+      nav.classList.toggle('open', open);
+      document.documentElement.classList.toggle('lock', open);
+      if (!open) btn.focus();
+    };
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    document.querySelector<HTMLButtonElement>('.nav-close')?.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (nav.classList.contains('open')) setOpen(false);
+      document.querySelectorAll('.has-sub.open').forEach((li) => li.classList.remove('open'));
+    });
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest('.has-sub')) {
+        document.querySelectorAll('.has-sub.open').forEach((li) => {
+          li.classList.remove('open');
+          li.querySelector('.sub-btn')?.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+    document.querySelectorAll<HTMLButtonElement>('.sub-btn').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const li = b.parentElement!;
+      const o = li.classList.toggle('open');
+      b.setAttribute('aria-expanded', String(o));
+    }));
+  </script>
+</body>
+</html>

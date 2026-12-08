@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import RankList from '../../components/RankList.astro';
+import { SITE, BRANDS } from '../../data/site';
+
+const itemList = {
+  '@type': 'ItemList',
+  name: '翻墙软件与机场排行榜',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE.url}/brands/${b.id}/`,
+  })),
+};
+---
+<Base
+  title="机场推荐 2026：30家稳定高性价比机场测评、价格对比与排行榜 (12月更新)"
+  description={`2026年12月机场推荐与排行榜：前三名为快狸、极连云、光年梯，月付入门价¥12起。页面收录${BRANDS.length}家机场套餐、优惠码、深度评测与客户端配合指南。`}
+  crumbs={[{ name: '机场推荐', href: '/ranking/' }]}
+  jsonld={[itemList]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>机场推荐 2026：30家翻墙机场排行榜与选购指南</h1>
+    <p class="summary"><strong>简明选择逻辑：</strong>先按系统挑选开源或主流代理客户端（如 Windows 用 Clash Verge Rev、iOS 用 Shadowrocket），再结合月预算与流量需求从下方榜单选择服务商。需要按周期横向比价请看<a href="/pricing/">套餐价格对比</a>，排序规则见<a href="/methodology/">机场评测方法</a>。</p>
+
+    <div class="grid" style="margin:20px 0 28px">
+      <div class="card"><h3>新手低门槛入门</h3><p class="muted" style="margin:0;font-size:.92rem">优先看月付 12–20 元、100GB–150GB 档位，先试一个月观察本地宽带晚高峰表现。</p></div>
+      <div class="card"><h3>低频或备用需求</h3><p class="muted" style="margin:0;font-size:.92rem">选择一次性不限时流量包（如快狸狸王、光速云、U1S1、灵猫），用完前不按月清零。</p></div>
+      <div class="card"><h3>多设备与办公</h3><p class="muted" style="margin:0;font-size:.92rem">购买前重点查看同时在线设备数限制、协议支持（VLESS / Trojan / Shadowsocks）与规则分流。</p></div>
+    </div>
+
+    <h2>完整机场排行榜（{SITE.updated} 核查）</h2>
+    <RankList brands={BRANDS} />
+
+    <section class="card" style="margin-top:32px">
+      <h2>选好机场后下一步怎么做？</h2>
+      <p>购买套餐前可先通过<a href="/pricing/">机场套餐价格对比</a>核对月付、年付及一次性流量包的每 GB 成本；购买后按设备前往<a href="/clients/">代理客户端中心</a>下载 Clash Verge Rev、Shadowrocket 或 v2rayNG，并参考<a href="/guides/jichang-dingyue-shiyong/">机场订阅使用完整教程</a>导入节点。若遇到订阅更新 403 或节点超时，可直接查阅<a href="/troubleshooting/">故障排查中心</a>与<a href="/knowledge/">网络知识库</a>。</p>
+    </section>
+  </div>
+</Base>

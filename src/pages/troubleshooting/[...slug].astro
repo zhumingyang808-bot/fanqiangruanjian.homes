@@ -1,0 +1,30 @@
+---
+import Article from '../../layouts/Article.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const all = await getCollection('troubleshooting', (t) => !t.data.draft);
+  return all.map((t) => ({ params: { slug: t.id }, props: { t, all } }));
+}
+const { t, all } = Astro.props;
+const { Content, headings } = await render(t);
+const d = t.data;
+const related = all
+  .filter((x) => x.id !== t.id)
+  .slice(0, 4)
+  .map((x) => ({ title: x.data.title, href: `/troubleshooting/${x.id}/` }));
+---
+<Article
+  title={d.title}
+  description={d.description}
+  h1={d.h1}
+  badge={`故障排查 · ${d.symptom}`}
+  published={d.published}
+  updated={d.updated}
+  headings={headings}
+  faq={d.faq}
+  related={related}
+  crumbs={[{ name: '故障排查', href: '/troubleshooting/' }, { name: d.h1 ?? d.title, href: `/troubleshooting/${t.id}/` }]}
+>
+  <Content />
+</Article>

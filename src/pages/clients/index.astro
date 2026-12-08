@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const clients = (await getCollection('clients', (c) => !c.data.draft));
+const platforms = ['Windows', 'macOS', 'Android', 'iOS', 'Linux'] as const;
+const anchors: Record<string, string> = { Windows: 'windows', macOS: 'macos', Android: 'android', iOS: 'ios', Linux: 'linux' };
+---
+<Base
+  title="翻墙软件下载 2026：9款好用的电脑PC、安卓与苹果手机科学上网客户端"
+  description="2026年12月翻墙软件下载指南：汇总Clash Verge Rev、Shadowrocket(小火箭)、v2rayN、v2rayNG、sing-box、Mihomo、Hiddify、FlClash与Stash官方发布渠道与平台对比。"
+  crumbs={[{ name: '选软件', href: '/clients/' }]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>翻墙软件下载 2026：9款电脑与手机代理客户端推荐</h1>
+    <p class="summary">翻墙软件（代理客户端）本身不包含节点流量，需要搭配机场订阅使用。下表按平台、软件类型与官方发布渠道整理，避免从来源不明的第三方网站下载。</p>
+
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
+      {platforms.map((p) => <a class="btn" href={`#${anchors[p]}`}>{p} 软件</a>)}
+    </p>
+
+    <h2>客户端与核心对比表</h2>
+    <p class="tbl-hint">← 左右滑动查看完整表格 →</p>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="主流客户端对比表">
+      <table>
+        <thead><tr><th>软件名称</th><th>类型</th><th>支持平台</th><th>维护状态</th><th>核查日期</th><th>档案</th></tr></thead>
+        <tbody>
+          {clients.map((c) => (
+            <tr>
+              <td><strong><a href={`/clients/${c.id}/`}>{c.data.h1 ?? c.data.title}</a></strong></td>
+              <td>{c.data.kind}</td>
+              <td>{c.data.platforms.join(' / ')}</td>
+              <td>{c.data.status}</td>
+              <td class="num">{c.data.checked}</td>
+              <td><a class="btn" href={`/clients/${c.id}/`} style="min-height:36px;padding:4px 12px;font-size:.85rem">查看档案</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {platforms.map((p) => {
+      const list = clients.filter((c) => c.data.platforms.includes(p));
+      return (
+        <section id={anchors[p]} style="margin-top:36px">
+          <h2>{p} 翻墙软件推荐</h2>
+          <div class="grid">
+            {list.map((c) => (
+              <article class="card">
+                <span class="chip">{c.data.kind}</span>
+                <h3><a href={`/clients/${c.id}/`}>{c.data.h1 ?? c.data.title}</a></h3>
+                <p class="muted" style="font-size:.92rem">{c.data.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+    <section class="card" style="margin-top:36px">
+      <h2>客户端对比与选型延伸阅读</h2>
+      <ul>
+        <li><a href="/guides/clash-verge-rev-vs-v2rayn/">Clash Verge Rev 与 v2rayN 区别与选择指南</a></li>
+        <li><a href="/guides/shadowrocket-vs-stash/">Shadowrocket 与 Stash 等 iOS 客户端对比</a></li>
+        <li><a href="/guides/android-clients-comparison/">Android 常见代理客户端对比：v2rayNG、FlClash 与 Hiddify</a></li>
+        <li><a href="/knowledge/clash-mihomo-gui-relation/">Clash、Mihomo 与图形客户端是什么关系？</a></li>
+        <li><a href="/knowledge/system-proxy-vs-tun/">系统代理与 TUN 模式有什么区别？</a></li>
+      </ul>
+    </section>
+  </div>
+</Base>

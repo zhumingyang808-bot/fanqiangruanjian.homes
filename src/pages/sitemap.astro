@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { BRANDS, SITE } from '../data/site';
+
+const clients = await getCollection('clients', (c) => !c.data.draft);
+const guides = (await getCollection('guides', (g) => !g.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+const knowledge = (await getCollection('knowledge', (k) => !k.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+const troubleshooting = (await getCollection('troubleshooting', (t) => !t.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+---
+<Base
+  title="HTML 网站地图｜全站栏目、客户端、教程、知识库与机场档案索引"
+  description="翻墙软件之家（fanqiangruanjian.homes）全站 HTML 网站地图，按核心专题、9大客户端、21篇使用教程、25篇网络知识、20篇故障排查及30家机场品牌档案分类索引。"
+  crumbs={[{ name: '网站地图', href: '/sitemap/' }]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>全站 HTML 网站地图</h1>
+    <p class="summary">本页汇总 {SITE.name} 全部可访问栏目的规范入口，方便读者与搜索引擎按主题结构快速直达（XML 地图入口：<a href="/sitemap-index.xml">/sitemap-index.xml</a>）。</p>
+
+    <div class="grid" style="margin-top:24px">
+      <section class="card">
+        <h2>核心大词专题入口</h2>
+        <ul>
+          <li><a href="/">翻墙软件之家首页</a></li>
+          <li><a href="/ranking/">翻墙软件推荐与机场排行榜</a></li>
+          <li><a href="/pricing/">机场套餐价格对比（月付/年付/一次性）</a></li>
+          <li><a href="/brands/">全部机场品牌档案（{BRANDS.length} 家）</a></li>
+          <li><a href="/go/">机场转达与官网直达目录</a></li>
+          <li><a href="/clients/">代理客户端软件中心</a></li>
+          <li><a href="/guides/">翻墙软件使用教程</a></li>
+          <li><a href="/troubleshooting/">故障排查中心</a></li>
+          <li><a href="/knowledge/">网络知识库</a></li>
+          <li><a href="/search/">站内全文搜索</a></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>可信度与透明度中心</h2>
+        <ul>
+          <li><a href="/trust/">可信度与透明度中心总览</a></li>
+          <li><a href="/about/">关于我们</a></li>
+          <li><a href="/trust/editorial-standards/">编辑与内容规范</a></li>
+          <li><a href="/methodology/">机场评测方法</a></li>
+          <li><a href="/trust/testing-methodology/">网络测试方法</a></li>
+          <li><a href="/trust/pricing-guide/">套餐与价格说明</a></li>
+          <li><a href="/trust/corrections/">内容更新与错误纠正</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/trust/terms/">使用条款与免责声明</a></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>客户端与核心档案（{clients.length} 篇）</h2>
+        <ul>
+          {clients.map((c) => <li><a href={`/clients/${c.id}/`}>{c.data.h1 ?? c.data.title}</a></li>)}
+        </ul>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top:20px">
+      <section class="card">
+        <h2>使用教程与软件对比（{guides.length} 篇）</h2>
+        <ul>
+          {guides.map((g) => <li><a href={`/guides/${g.id}/`}>{g.data.title}</a></li>)}
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>网络知识库（{knowledge.length} 篇）</h2>
+        <ul>
+          {knowledge.map((k) => <li><a href={`/knowledge/${k.id}/`}>{k.data.title}</a></li>)}
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>故障排查中心（{troubleshooting.length} 篇）</h2>
+        <ul>
+          {troubleshooting.map((t) => <li><a href={`/troubleshooting/${t.id}/`}>{t.data.title}</a></li>)}
+        </ul>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:20px">
+      <h2>30 家机场品牌深度评测档案</h2>
+      <ul style="columns:3;column-gap:24px;list-style:disc;padding-left:20px">
+        {BRANDS.map((b) => <li><a href={`/brands/${b.id}/`}>No.{b.rank} {b.name}机场深度评测</a></li>)}
+      </ul>
+    </section>
+  </div>
+</Base>

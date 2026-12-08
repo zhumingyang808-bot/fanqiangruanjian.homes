@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { SITE, BRANDS, sortPlans, priceText, PERIOD_LABEL, logoOf } from '../../data/site';
+
+export async function getStaticPaths() {
+  return BRANDS.map((b) => ({ params: { id: b.id }, props: { b } }));
+}
+const { b } = Astro.props;
+const review =
+  (await getCollection('reviews', (r) => r.data.brand === b.id && !r.data.draft))[0] ??
+  (await getCollection('guides', (g) => g.data.brand === b.id && !g.data.draft))[0];
+const rendered = review ? await render(review) : null;
+const Content = rendered ? rendered.Content : null;
+const plans = sortPlans(b.plans);
+const idx = BRANDS.findIndex((x) => x.id === b.id);
+const alts = [BRANDS[idx - 1], BRANDS[idx + 1], BRANDS[(idx + 2) % BRANDS.length]].filter((x) => x && x.id !== b.id);
+const title = review?.data.title ?? `${b.name}机场深度评测：套餐价格、优惠码与使用说明`;
+const desc =
+  review?.data.description ??
+  `${b.name}机场完整档案：起步套餐 ${priceText(plans[0])}${plans[0].traffic ? '，' + plans[0].traffic : ''}${b.coupon ? '，优惠码 ' + b.coupon : ''}。涵盖价格周期、协议兼容性与购买前核查要点。`;
+const ld: Record<string, unknown>[] = [
+  {
+    '@type': 'Service',
+    name: b.name,
+    serviceType: '网络加速服务',
+    url: `${SITE.url}/brands/${b.id}/`,
+    offers: plans
+      .filter((p) => p.price != null)
+      .map((p) => ({ '@type': 'Offer', name: p.name, price: p.price, priceCurrency: 'CNY', url: b.url })),
+  },
+];
+if (review?.data.faq?.length) {
+  ld.push({
+    '@type': 'FAQPage',
+    mainEntity: review.data.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  });
+}
+---
+<Base
+  title={title}
+  description={desc}
+  type="article"
+  crumbs={[{ name: '机场推荐', href: '/ranking/' }, { name: b.name, href: `/brands/${b.id}/` }]}
+  jsonld={ld}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <p class="eyebrow">推荐榜第 {b.rank} 位{b.founded && ` · 创立于 ${b.founded}`}</p>
+    {logoOf(b.id) && (
+      <figure style="margin:12px 0 0">
+        <img src={logoOf(b.id)} width="72" height="72" alt={`${b.name} 品牌标识`} style="border-radius:18px" />
+      </figure>
+    )}
+    <h1>{review?.data.h1 ?? `${b.name}机场评测：套餐价格、优惠码与客户端适配`}</h1>
+    {b.tagline && <p class="lead muted">{b.tagline}</p>}
+
+    <div class="card" style="margin:20px 0">
+      <div class="rank-meta" style="margin-bottom:14px">
+        {b.coupon ? <span>优惠码：<span class="code">{b.coupon}</span></span> : <span>优惠码：暂无固定优惠码</span>}
+        {b.regions && <span>节点覆盖：{b.regions}</span>}
+        <span>核查日期：{SITE.updated}</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-primary" href={b.url} rel="noopener noreferrer" target="_blank">前往 {b.name} 官网</a>
+        <a class="btn" href={`/go/${b.id}/`}>进入套餐与服务页</a>
+        <a class="btn" href="/guides/jichang-dingyue-shiyong/">查看订阅导入教程</a>
+      </div>
+    </div>
+
+    <h2>{b.name}套餐与价格一览</h2>
+    <p class="tbl-hint">← 左右滑动查看完整表格 →</p>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="套餐表">
+      <table>
+        <thead><tr><th>周期</th><th>套餐名称</th><th>价格</th><th>流量额度</th><th>说明</th></tr></thead>
+        <tbody>
+          {plans.map((p) => (
+            <tr>
+              <td>{PERIOD_LABEL[p.period]}</td>
+              <td>{p.name}</td>
+              <td class="num">{priceText(p)}</td>
+              <td>{p.traffic ?? '以官网实时页面为准'}</td>
+              <td class="muted">{p.period === 'onetime' ? '买断总流量，不按月重置' : p.period === 'yearly' ? '按年计费' : '按月计费'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {b.features && (
+      <>
+        <h2>公开服务特点</h2>
+        <ul>{b.features.map((f) => <li>{f}</li>)}</ul>
+      </>
+    )}
+
+    {Content && <article class="prose" style="margin-top:28px"><Content /></article>}
+
+    {review?.data.faq?.length && (
+      <section class="faq" style="margin-top:28px;max-width:760px">
+        <h2>{b.name}常见问题</h2>
+        {review.data.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </section>
+    )}
+
+    <h2>相近排位与可比较服务</h2>
+    <div class="grid">
+      {alts.map((a) => (
+        <div class="card">
+          <h3><a href={`/brands/${a.id}/`}>{a.name}</a></h3>
+          <p class="muted">起步 {priceText(sortPlans(a.plans)[0])}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,295 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { SITE, BRANDS, sortPlans, priceText, PERIOD_LABEL, logoOf, type Brand } from '../data/site';
+import heroImg from '../assets/home/hero.jpg';
+import deskImg from '../assets/home/desk.jpg';
+import bedsideImg from '../assets/home/bedside.jpg';
+
+const guides = (await getCollection('guides', (g) => !g.data.draft))
+  .sort((a, b) => +b.data.published - +a.data.published).slice(0, 4);
+const [b1, b2, b3] = BRANDS;
+const top = BRANDS.slice(0, 6);
+const tones = [['#efe2cf', '#7a4b2c'], ['#dfe5cf', '#55663a'], ['#ecd3c3', '#9c4527'], ['#f3e6bf', '#8a6510'], ['#dce3e6', '#3f5868'], ['#e6d8e0', '#6e4660']];
+const tone = (b: Brand) => tones[(b.rank - 1) % tones.length];
+const first = (b: Brand) => sortPlans(b.plans)[0];
+const gb = (t: string | null) => (t ? parseFloat(t) || 0 : 0);
+const monthly = BRANDS.flatMap((b) => b.plans.filter((p) => p.period === 'monthly' && p.price != null).map((p) => ({ b, p })));
+const cheap = monthly.slice().sort((x, y) => x.p.price! - y.p.price! || x.b.rank - y.b.rank).slice(0, 8);
+const cats = [
+  { t: '月付小包', n: `${monthly.length} 款`, href: '/pricing/#monthly' },
+  { t: '20 元以内', n: `${monthly.filter((r) => r.p.price! <= 20).length} 款`, href: '/pricing/#monthly' },
+  { t: '150G 以上大流量', n: `${monthly.filter((r) => gb(r.p.traffic) >= 150).length} 款`, href: '/pricing/#monthly' },
+  { t: '一次性不限时', n: `${BRANDS.filter((b) => b.plans.some((p) => p.period === 'onetime')).length} 款`, href: '/pricing/#onetime' },
+  { t: '带优惠码', n: `${BRANDS.filter((b) => b.coupon).length} 家`, href: '/ranking/' },
+  { t: '电脑怎么装', n: '教程', href: '/guides/windows-clash-verge-rev/' },
+  { t: '手机怎么装', n: '教程', href: '/guides/android-v2rayng/' },
+  { t: '连不上了', n: '排查', href: '/troubleshooting/' },
+];
+const faq = [
+  { q: '翻墙软件和机场是什么关系？', a: '翻墙软件通常指 Clash Verge Rev、sing-box、Shadowrocket 等代理客户端，本身不提供节点；机场是提供节点订阅的服务商。客户端导入机场订阅后才能使用。' },
+  { q: '新手应该先选软件还是先选服务？', a: '先确认自己的设备系统，选好对应客户端，再根据预算和流量需求挑选服务商套餐，最后按教程导入订阅。' },
+  { q: '这里的排序是怎么来的？', a: '推荐顺序是编辑顺序，和价格高低、测速结果分开写。具体规则见“评测方法”页面。' },
+  { q: '月付、年付和一次性不限时套餐有什么区别？', a: '月付按月重置流量、试错成本低；年付一次性支付全年费用；一次性不限时套餐买断总流量，用完前不按月清零，适合低频或备用。' },
+  { q: '导入订阅后节点全部超时或打不开网页怎么办？', a: '先检查系统时间是否准确、本地网络是否拦截了订阅域名，以及是否需要开启 TUN 模式或更新订阅，详细步骤见故障排查中心。' },
+];
+const itemList = { '@type': 'ItemList', name: '翻墙软件与机场推荐', itemListElement: BRANDS.slice(0, 10).map((b) => ({
+  '@type': 'ListItem', position: b.rank, name: b.name, url: `${SITE.url}/brands/${b.id}/` })) };
+const faqLd = { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const sides = [{ b: b2, img: bedsideImg }, { b: b3, img: deskImg }];
+---
+<Base
+  title="翻墙软件推荐 (2026年12月更新)：好用的电脑手机梯子、科学上网软件与30家机场对比｜翻墙软件之家"
+  description="2026年12月翻墙软件推荐与下载指南：对比Windows、Mac、安卓与iPhone共9款主流科学上网客户端，汇总快狸、极连云、光年梯等30家机场套餐价格（月付¥12起）与订阅使用教程。"
+  jsonld={[itemList, faqLd]}
+>
+  <div class="wrap hello"><h1>翻墙软件推荐 2026：好用的电脑手机翻墙软件与30家机场订阅指南</h1><p>2026年12月更新：{BRANDS.length} 家机场按月付、年付、一次性摆好价格，电脑与手机客户端下载、导入和排查一步步写清楚。</p></div>
+
+  <section class="wrap front">
+    <nav class="cats" aria-label="商品分类">
+      <p class="cats-hd">全部分类</p>
+      <ul>{cats.map((c) => <li><a href={c.href}><span>{c.t}</span><small>{c.n}</small></a></li>)}</ul>
+    </nav>
+
+    <a class="banner" href={`/brands/${b1.id}/`}>
+      <Image src={heroImg} alt="午后阳光下的客厅" widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 720px" loading="eager" fetchpriority="high" class="banner-img" />
+      <div class="banner-txt">
+        <span class="stamp">本店头牌</span>{logoOf(b1.id) && <img class="banner-logo" src={logoOf(b1.id)} width="56" height="56" alt="" />}
+        <h2>{b1.name}</h2>
+        <p>{b1.tagline}</p>
+        <p class="banner-price">月付 ¥<b>{first(b1).price}</b> <small>/ {first(b1).traffic}</small></p>
+        {b1.coupon && <p class="banner-code">下单填 <b>{b1.coupon}</b></p>}
+        <span class="btn btn-primary">进店看看</span>
+      </div>
+    </a>
+
+    <div class="side">
+      {sides.map(({ b, img }) => (
+        <a class="side-card" href={`/brands/${b.id}/`}>
+          <Image src={img} alt="" widths={[300, 500]} sizes="250px" class="side-img" />
+          <div class="side-txt">
+            <strong>{logoOf(b.id) && <img class="side-logo" src={logoOf(b.id)} width="30" height="30" alt="" />}{b.name}</strong>
+            <span>{first(b).traffic} · <b>{priceText(first(b))}</b></span>
+            {b.coupon && <span class="side-code">优惠码 {b.coupon}</span>}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap rules" aria-label="本站承诺">
+    <p><b>价格分周期标</b>月付、年付、一次性分开放</p>
+    <p><b>优惠码照抄</b>大小写和官网一致</p>
+    <p><b>写明核对日期</b>过期信息会撤下</p>
+    <p><b>没测过就直说</b>商家说法与实测分开</p>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-hd"><h2>店长推荐</h2><a href="/ranking/">全部 {BRANDS.length} 家 &rsaquo;</a></div>
+    <div class="goods">
+      {top.map((b) => {
+        const plans = sortPlans(b.plans); const p = plans[0]; const [bg, fg] = tone(b);
+        return (
+          <article class="good">
+            <a class="good-pic" href={`/brands/${b.id}/`} style={`--bg:${bg};--fg:${fg}`} tabindex="-1" aria-hidden="true">
+              {logoOf(b.id) ? <img class="blogo" src={logoOf(b.id)} width="92" height="92" alt="" loading="lazy" /> : <div class="box"><span>{b.name}</span><i>{p.traffic ?? PERIOD_LABEL[p.period]}</i></div>}
+              <em>No.{b.rank}</em>
+            </a>
+            <div class="good-body">
+              <h3><a href={`/brands/${b.id}/`}>{b.name} · {p.name}</a></h3>
+              <p class="spec">{PERIOD_LABEL[p.period]} · {p.traffic ?? '流量以官网为准'}{plans.length > 1 && ` · 另有 ${plans.length - 1} 款`}</p>
+              <div class="good-foot">
+                <span class="price">¥<b>{p.price ?? p.monthlyEq ?? '—'}</b>{p.period === 'monthly' && <small>/月</small>}</span>
+                {b.coupon && <button class="code-btn" type="button" data-code={b.coupon} title="点击复制">券 {b.coupon}</button>}
+              </div>
+              <div class="good-act">
+                <a class="btn" href={`/brands/${b.id}/`}>详情</a>
+                <a class="btn btn-primary" href={b.url} rel="noopener noreferrer" target="_blank">前往官网</a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-hd"><h2>实惠小包</h2><span class="muted sm">只按月付价格排，不代表推荐顺序</span><a href="/pricing/">完整价目表 &rsaquo;</a></div>
+    <div class="shelf">
+      {cheap.map(({ b, p }) => (
+        <a class="item" href={`/brands/${b.id}/`}>
+          <span class="tag">¥{p.price}</span>
+          <strong>{b.name}</strong>
+          <span class="muted sm">{p.traffic ?? '流量以官网为准'}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap sec duo">
+    <div class="letter">
+      <h2>写给第一次来的朋友</h2>
+      <p>你好，欢迎进来坐坐。</p>
+      <p>这里不卖软件，也不替谁打包票。我们做的事情很简单：把各家的套餐、价格和优惠码抄清楚，按月付、年付、一次性分开摆好；再把电脑、手机上怎么装、装完连不上怎么办，一步一步写下来。</p>
+      <p>挑之前，先想好两件事：一个月大概用多少流量，愿意花多少钱。剩下的，慢慢看。</p>
+      <p class="sign">—— 翻墙软件之家</p>
+    </div>
+    <div class="first">
+      <div class="first-body">
+        <h2>三步用起来</h2>
+        <ol>
+          <li><b>装客户端</b><span>按设备选：<a href="/clients/#windows">Windows</a> · <a href="/clients/#macos">Mac</a> · <a href="/clients/#android">安卓</a> · <a href="/clients/#ios">iPhone</a> · <a href="/clients/#linux">Linux</a></span></li>
+          <li><b>买套餐</b><span>在<a href="/pricing/">价目表</a>或<a href="/go/">机场转达</a>里按预算和流量挑选</span></li>
+          <li><b>导入订阅</b><span>复制订阅链接粘到客户端；遇到问题看<a href="/troubleshooting/">故障排查</a></span></li>
+        </ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <a class="btn" href="/clients/">客户端对比</a>
+          <a class="btn" href="/knowledge/">网络知识库</a>
+          <a class="btn" href="/trust/">可信度中心</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec duo">
+    <div>
+      <div class="sec-hd"><h2>使用说明书</h2><a href="/guides/">全部 &rsaquo;</a></div>
+      <ul class="manual">{guides.map((g) => (
+        <li><span class="chip">{g.data.category}</span><a href={`/guides/${g.id}/`}>{g.data.title}</a></li>
+      ))}</ul>
+    </div>
+    <div>
+      <div class="sec-hd"><h2>常有人问</h2></div>
+      <div class="faq">{faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </div>
+  </section>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('.code-btn').forEach((b) => b.addEventListener('click', async () => {
+      const t = b.textContent;
+      try { await navigator.clipboard.writeText(b.dataset.code!); b.textContent = '已复制'; } catch { b.textContent = '请手动复制'; }
+      setTimeout(() => (b.textContent = t), 1500);
+    }));
+  </script>
+</Base>
+
+<style>
+  .sm { font-size: .85rem; }
+  .hello { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding-top: 20px; }
+  .hello h1 { font-size: 1.35rem; margin: 0; }
+  .hello p { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+  .sec { padding: 36px 0 4px; }
+  .sec-hd { display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 18px; }
+  .sec-hd h2 { margin: 0; font-size: 1.45rem; }
+  .sec-hd > a { margin-left: auto; font-size: .9rem; color: var(--ink-soft); text-decoration: none; }
+
+  .front { display: grid; grid-template-columns: 200px minmax(0, 1fr) 240px; gap: 14px; padding-top: 12px; height: 380px; }
+  .cats { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .cats-hd { margin: 0; padding: 10px 16px; background: var(--wood); color: #fff; font-weight: 700; }
+  .cats ul { list-style: none; margin: 0; padding: 4px 0; }
+  .cats a { display: flex; justify-content: space-between; padding: 8px 16px; text-decoration: none; color: var(--ink); }
+  .cats a:hover { background: var(--cream); color: var(--accent-ink); }
+  .cats small { color: var(--ink-soft); }
+
+  .banner { position: relative; border-radius: var(--r); overflow: hidden; text-decoration: none; color: var(--ink); display: flex; align-items: center; }
+  .banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+  .banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(250 243 233 / .92) 0%, rgb(250 243 233 / .7) 42%, rgb(250 243 233 / 0) 72%); z-index: 1; }
+  .banner-txt { position: relative; z-index: 2; padding: 28px 32px; max-width: 60%; }
+  .banner h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); margin: 8px 0 4px; color: #6b3f22; }
+  .banner p { margin: 0 0 8px; color: var(--ink-2); font-size: .95rem; }
+  .stamp { display: inline-block; border: 1.5px solid #6b3f22; color: #6b3f22; padding: 1px 10px; font-size: .8rem; }
+  .banner-price { font-family: var(--serif); color: var(--accent-ink) !important; }
+  .banner-price b { font-size: 2.2rem; }
+  .banner-code b { font-family: var(--mono); background: #fff; padding: 2px 8px; border: 1px dashed var(--accent); }
+  .banner .btn { margin-top: 6px; }
+  .banner:hover .banner-img { transform: scale(1.02); }
+  .banner-img { transition: transform .6s ease; }
+
+  .side { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; min-height: 0; }
+  .side-card { position: relative; border-radius: var(--r); overflow: hidden; text-decoration: none; color: #fff; min-height: 0; }
+  .side-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+  .side-card:hover .side-img { transform: scale(1.04); }
+  .side-txt { position: absolute; inset: auto 0 0 0; display: grid; gap: 2px; padding: 30px 14px 12px; background: linear-gradient(transparent, rgb(40 26 18 / .78)); font-size: .88rem; }
+  .side-txt strong { font-family: var(--serif); font-size: 1.25rem; }
+  .side-txt b { color: #ffd2b5; }
+  .side-code { font-family: var(--mono); font-size: .8rem; opacity: .9; }
+
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); margin-top: 14px; }
+  .rules p { margin: 0; padding: 12px 16px; font-size: .82rem; color: var(--ink-soft); line-height: 1.5; }
+  .rules p + p { border-left: 1px dashed var(--line); }
+  .rules b { display: block; color: var(--ink); font-size: .95rem; }
+
+  .goods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .good { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .2s; }
+  .good:hover { box-shadow: 0 10px 28px rgb(90 60 40 / .12); }
+  .good-pic { position: relative; display: grid; place-items: center; background: var(--bg); height: 150px; }
+  .good-pic { text-decoration: none; }
+  .blogo { width: 92px; height: 92px; border-radius: 24px; box-shadow: 0 8px 18px rgb(90 60 40 / .18); transition: transform .3s; }
+  .good:hover .blogo { transform: translateY(-3px) rotate(-2deg); }
+  .banner-logo { display: block; width: 56px; height: 56px; border-radius: 15px; margin-top: 12px; box-shadow: 0 6px 14px rgb(90 60 40 / .2); }
+  .side-logo { width: 30px; height: 30px; border-radius: 8px; vertical-align: -6px; margin-right: 8px; }
+  .good-pic em { position: absolute; top: 10px; left: 12px; font: 700 .8rem var(--mono); color: var(--fg); font-style: normal; }
+  .box { display: grid; place-content: center; text-align: center; width: 92px; height: 112px; background: #fffcf6; border-radius: 5px 5px 3px 3px; box-shadow: 8px 10px 0 -3px rgb(90 60 40 / .10); border-top: 12px solid var(--fg); }
+  .box span { font-family: var(--serif); font-weight: 700; color: var(--fg); font-size: 1.05rem; padding: 0 4px; }
+  .box i { font-style: normal; font-size: .7rem; color: var(--ink-soft); margin-top: 2px; }
+  .good-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .good-body h3 { margin: 0; font-size: 1.05rem; }
+  .good-body h3 a { color: var(--ink); text-decoration: none; }
+  .spec { margin: 0; font-size: .85rem; color: var(--ink-soft); }
+  .good-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .price { color: var(--accent); font-family: var(--serif); }
+  .price b { font-size: 1.9rem; }
+  .price small { font-size: .85rem; color: var(--ink-soft); }
+  .code-btn { border: 1px dashed var(--accent); background: #fff7f1; color: var(--accent-ink); font: .82rem var(--mono); padding: 6px 10px; border-radius: 4px; cursor: pointer; min-height: 34px; }
+  .good-act { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 6px; }
+  .good-act .btn { min-height: 40px; padding: 8px 12px; }
+
+  .shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; }
+  .item { position: relative; display: grid; gap: 2px; margin: 12px 0 8px; padding: 16px 14px 12px; background: var(--card); border: 1px solid var(--line); border-bottom: 5px solid #c9a27e; border-radius: 4px; text-decoration: none; color: var(--ink); }
+  .item:hover { border-color: var(--wood); color: var(--ink); }
+  .item strong { font-family: var(--serif); }
+  .tag { position: absolute; top: -10px; right: 10px; background: var(--accent); color: #fff; font: 700 .85rem var(--mono); padding: 2px 8px; border-radius: 2px; }
+
+  .duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
+  .letter { background: #fffaf0 repeating-linear-gradient(transparent 0 31px, #efe4d2 31px 32px); border: 1px solid var(--line); border-radius: var(--r); padding: 26px 30px; line-height: 2; }
+  .letter h2 { margin: 0 0 8px; font-size: 1.35rem; }
+  .letter p { margin: 0 0 4px; color: var(--ink-2); }
+  .letter .sign { text-align: right; font-family: var(--serif); margin-top: 10px; }
+  .first { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .first-img { width: 100%; height: 170px; object-fit: cover; display: block; }
+  .first-body { padding: 18px 24px 20px; }
+  .first h2 { margin: 0 0 8px; font-size: 1.3rem; }
+  .first ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .first li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .first li:last-child { border-bottom: 0; }
+  .first li::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--wood); color: #fff; font-weight: 700; font-size: .9rem; }
+  .first li span { font-size: .9rem; color: var(--ink-2); }
+
+  .manual { list-style: none; margin: 0; padding: 0; }
+  .manual li { display: flex; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+  .manual a { color: var(--ink); text-decoration: none; }
+  .manual a:hover { color: var(--accent-ink); }
+
+  @media (max-width: 1080px) { .front { grid-template-columns: minmax(0, 1fr) 220px; } .cats { display: none; } }
+  @media (max-width: 860px) {
+    .front { grid-template-columns: 1fr; height: auto; }
+    .banner { min-height: 340px; }
+    .banner-txt { max-width: 75%; }
+    .side { grid-template-columns: 1fr 1fr; grid-template-rows: 170px; }
+    .rules { grid-template-columns: 1fr 1fr; }
+    .rules p:nth-child(3) { border-left: 0; }
+    .rules p:nth-child(n+3) { border-top: 1px dashed var(--line); }
+    .goods { grid-template-columns: 1fr 1fr; }
+    .shelf { grid-template-columns: 1fr 1fr; }
+    .duo { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .banner::before { background: linear-gradient(0deg, rgb(250 243 233 / .96) 45%, rgb(250 243 233 / .2) 100%); }
+    .banner { align-items: flex-end; min-height: 420px; }
+    .banner-txt { max-width: 100%; padding: 20px; }
+    .side { grid-template-columns: 1fr; grid-template-rows: 160px 160px; }
+    .goods { grid-template-columns: 1fr; }
+    .letter { padding: 20px; }
+  }
+</style>

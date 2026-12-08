@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="站内搜索" description="搜索翻墙软件之家的客户端教程、品牌资料与故障排查文章。" noindex>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>站内搜索</h1>
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+    <div id="search"></div>
+    <script is:inline src="/pagefind/pagefind-ui.js"></script>
+    <script is:inline>
+      window.addEventListener('DOMContentLoaded', () => {
+        const ui = new PagefindUI({ element: '#search', showSubResults: true, translations: { placeholder: '输入客户端、品牌或报错关键词', zero_results: '没有找到与 [SEARCH_TERM] 相关的内容' } });
+        const q = new URLSearchParams(location.search).get('q'); if (q) ui.triggerSearch(q);
+      });
+    </script>
+  </div>
+</Base>

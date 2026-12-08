@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE, BRANDS, sortPlans, priceText, PERIOD_LABEL, logoOf } from '../../data/site';
+---
+<Base
+  title="全部机场品牌档案 2026：30家稳定机场官网入口、优惠码与深度评测"
+  description={`2026年12月汇总${BRANDS.length}家机场品牌档案：包含快狸、极连云、光年梯、大佬云、光速云、暮光加速等起步价格、付款周期、优惠码与独立深度评测。`}
+  crumbs={[{ name: '机场推荐', href: '/ranking/' }, { name: '全部机场品牌', href: '/brands/' }]}
+>
+  <div class="wrap" style="padding:24px 0 56px">
+    <h1>30家翻墙机场品牌档案与深度评测（2026年12月）</h1>
+    <p class="summary">本站共收录 {BRANDS.length} 家机场服务商档案，其中前 6 名按固定推荐顺序置顶，其余按首次建库顺序稳定展示。点击品牌名称可阅读深度评测与使用条件分析，点击“套餐与服务”可进入对应品牌服务中心。</p>
+    <div class="grid" style="margin-top:24px">
+      {BRANDS.map((b) => {
+        const p = sortPlans(b.plans)[0];
+        return (
+          <article class="card" style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              {logoOf(b.id) && <img src={logoOf(b.id)} width="36" height="36" alt="" style="border-radius:9px" />}
+              <div>
+                <span class="eyebrow">No.{b.rank}{b.founded ? ` · ${b.founded}` : ''}</span>
+                <h2 style="margin:0;font-size:1.18rem"><a href={`/brands/${b.id}/`}>{b.name}</a></h2>
+              </div>
+            </div>
+            <p class="muted" style="margin:0;font-size:.92rem">起步：<strong class="mono">{priceText(p)}</strong>（{PERIOD_LABEL[p.period]}）{p.traffic ? ` · ${p.traffic}` : ''}</p>
+            {b.coupon && <p style="margin:0;font-size:.88rem">优惠码：<span class="code">{b.coupon}</span></p>}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px">
+              <a class="btn" href={`/brands/${b.id}/`} style="min-height:38px;padding:6px 12px;font-size:.9rem">深度评测</a>
+              <a class="btn" href={`/go/${b.id}/`} style="min-height:38px;padding:6px 12px;font-size:.9rem">套餐转达</a>
+              <a class="btn btn-primary" href={b.url} rel="noopener noreferrer" target="_blank" style="min-height:38px;padding:6px 12px;font-size:.9rem">前往官网</a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</Base>

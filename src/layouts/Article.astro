@@ -1,0 +1,102 @@
+---
+import Base from './Base.astro';
+import { SITE } from '../data/site';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  h1?: string;
+  badge: string;
+  published: Date;
+  updated?: Date;
+  headings?: Heading[];
+  faq?: { q: string; a: string }[];
+  related?: { title: string; href: string }[];
+  crumbs: { name: string; href: string }[];
+  jsonld?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  h1,
+  badge,
+  published,
+  updated,
+  headings = [],
+  faq = [],
+  related = [],
+  crumbs,
+  jsonld = [],
+} = Astro.props;
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const fmt = (x: Date) => x.toISOString().slice(0, 10);
+const url = new URL(Astro.url.pathname, SITE.url).href;
+
+const ld: Record<string, unknown>[] = [
+  {
+    '@type': 'Article',
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: published.toISOString(),
+    dateModified: (updated ?? published).toISOString(),
+    inLanguage: SITE.lang,
+    author: { '@id': `${SITE.url}/#org` },
+    publisher: { '@id': `${SITE.url}/#org` },
+    image: `${SITE.url}/og.svg`,
+  },
+  ...jsonld,
+];
+if (faq.length) {
+  ld.push({
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  });
+}
+---
+<Base title={title} description={description} type="article" crumbs={crumbs} jsonld={ld}>
+  <div class="wrap article-grid">
+    <article class="prose">
+      <span class="chip">{badge}</span>
+      <h1>{h1 ?? title}</h1>
+      <div class="meta-bar">
+        <span>发布 <time datetime={fmt(published)}>{fmt(published)}</time></span>
+        {updated && <span>更新 <time datetime={fmt(updated)}>{fmt(updated)}</time></span>}
+        <span>{SITE.name} 编辑部</span>
+      </div>
+      <slot />
+      {faq.length > 0 && (
+        <section class="faq">
+          <h2>常见问题</h2>
+          {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </section>
+      )}
+      {related.length > 0 && (
+        <section>
+          <h2>相关阅读</h2>
+          <ul>{related.map((r) => <li><a href={r.href}>{r.title}</a></li>)}</ul>
+        </section>
+      )}
+    </article>
+    {toc.length > 2 && (
+      <aside class="toc" data-pagefind-ignore>
+        <details class="toc-m" open>
+          <summary>本文目录</summary>
+          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </details>
+      </aside>
+    )}
+  </div>
+  <script>
+    if (matchMedia('(max-width: 960px)').matches) document.querySelector<HTMLDetailsElement>('.toc-m')?.removeAttribute('open');
+  </script>
+</Base>

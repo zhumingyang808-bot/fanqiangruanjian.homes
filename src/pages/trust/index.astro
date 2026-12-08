@@ -1,0 +1,27 @@
+---
+import Page from '../../layouts/Page.astro';
+import { SITE } from '../../data/site';
+
+const pages = [
+  { title: '01. 关于我们', href: '/about/', desc: '介绍翻墙软件之家的定位、品牌归属、栏目分工与维护方式。' },
+  { title: '02. 编辑与内容规范', href: '/trust/editorial-standards/', desc: '说明选题流程、事实核查、软件来源审查与内容更新规则。' },
+  { title: '03. 机场评测方法', href: '/methodology/', desc: '解释品牌资料核对、固定排序规则、套餐比较维度与评测局限。' },
+  { title: '04. 网络测试方法', href: '/trust/testing-methodology/', desc: '说明计划采用的延迟、丢包、带宽测试环境与当前实测边界。' },
+  { title: '05. 套餐与价格说明', href: '/trust/pricing-guide/', desc: '详述月付、年付、一次性流量、重置周期与流量倍率的读取口径。' },
+  { title: '06. 内容更新与错误纠正', href: '/trust/corrections/', desc: '说明信息过期复核机制、纠错提交所需资料与修订记录方式。' },
+  { title: '07. 隐私政策', href: '/privacy/', desc: '说明静态站点的本地搜索、外部链接跳转与访问数据保护原则。' },
+  { title: '08. 使用条款与免责声明', href: '/trust/terms/', desc: '说明内容使用范围、信息时效限制、用户责任与知识产权。' },
+];
+---
+<Page title="可信度与透明度中心" slug="trust" description="翻墙软件之家的编辑规范、评测方法、测试口径、价格说明、纠错机制与隐私政策汇总。" crumbs={[{ name: '可信度与透明度中心', href: '/trust/' }]}>
+  <p class="summary"><strong>核心说明：</strong>翻墙软件之家（{SITE.short}）在整理代理客户端与机场服务资料时，严格区分已核对的品牌公布信息、软件开源仓库信息与尚未实测的项目，不编造速度数据或用户评价。</p>
+  <p>本中心集中公开本站的内容生产标准、价格对比口径与更正流程，方便读者在参考教程和选择套餐前，先了解每一条结论的来源和适用边界。</p>
+  <div class="grid" style="margin:24px 0">
+    {pages.map((p) => (
+      <div class="card">
+        <h3><a href={p.href}>{p.title}</a></h3>
+        <p class="muted" style="font-size:.92rem">{p.desc}</p>
+      </div>
+    ))}
+  </div>
+</Page>

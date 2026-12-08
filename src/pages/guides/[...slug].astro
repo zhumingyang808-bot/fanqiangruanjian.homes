@@ -1,0 +1,30 @@
+---
+import Article from '../../layouts/Article.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const all = await getCollection('guides', (g) => !g.data.draft);
+  return all.map((g) => ({ params: { slug: g.id }, props: { g, all } }));
+}
+const { g, all } = Astro.props;
+const { Content, headings } = await render(g);
+const d = g.data;
+const related = all
+  .filter((x) => x.id !== g.id && (x.data.category === d.category || x.data.tags.some((t) => d.tags.includes(t))))
+  .slice(0, 4)
+  .map((x) => ({ title: x.data.title, href: `/guides/${x.id}/` }));
+---
+<Article
+  title={d.title}
+  description={d.description}
+  h1={d.h1}
+  badge={d.category}
+  published={d.published}
+  updated={d.updated}
+  headings={headings}
+  faq={d.faq}
+  related={related}
+  crumbs={[{ name: '使用教程', href: '/guides/' }, { name: d.h1 ?? d.title, href: `/guides/${g.id}/` }]}
+>
+  <Content />
+</Article>

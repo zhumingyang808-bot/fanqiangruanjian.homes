@@ -1,0 +1,53 @@
+---
+import Base from './Base.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  crumbs?: { name: string; href: string }[];
+}
+const { title, description, slug, crumbs } = Astro.props;
+const trail = crumbs ?? [{ name: '可信度与透明度中心', href: '/trust/' }, { name: title, href: `/${slug}/` }];
+const trustNav = [
+  { label: '中心总览', href: '/trust/' },
+  { label: '关于我们', href: '/about/' },
+  { label: '编辑与内容规范', href: '/trust/editorial-standards/' },
+  { label: '机场评测方法', href: '/methodology/' },
+  { label: '网络测试方法', href: '/trust/testing-methodology/' },
+  { label: '套餐与价格说明', href: '/trust/pricing-guide/' },
+  { label: '内容更新与纠错', href: '/trust/corrections/' },
+  { label: '隐私政策', href: '/privacy/' },
+  { label: '使用条款与免责声明', href: '/trust/terms/' },
+];
+const path = Astro.url.pathname;
+---
+<Base title={title} description={description} crumbs={trail}>
+  <div class="wrap article-grid">
+    <article class="prose">
+      <span class="chip">可信度与透明度中心</span>
+      <h1>{title}</h1>
+      <div class="meta-bar">
+        <span>最近核查 <time datetime={SITE.updated}>{SITE.updated}</time></span>
+        <span>{SITE.name}（{SITE.short}）</span>
+      </div>
+      <slot />
+    </article>
+    <aside class="toc" data-pagefind-ignore>
+      <details class="toc-m" open>
+        <summary>可信度与透明度目录</summary>
+        <ol>
+          {trustNav.map((n) => (
+            <li>
+              <a href={n.href} style={path === n.href ? 'color:var(--accent-ink);font-weight:700' : ''}>{n.label}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </aside>
+  </div>
+  <script>
+    if (matchMedia('(max-width: 960px)').matches) document.querySelector<HTMLDetailsElement>('.toc-m')?.removeAttribute('open');
+  </script>
+</Base>
